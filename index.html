@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>롱폼 전용 리믹스 파인더 (카톡 공유용)</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #131a26; --card: #182132; --border: #263248;
+    --text: #e6edf7; --muted: #93a4bd; --accent: #38bdf8; --hot: #ff4d4f; --gold: #f5b942; --green: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 15, 23, 0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 14px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.5px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .pill.date { background: rgba(34,197,94,0.12); color: var(--green); border-color: rgba(34,197,94,0.35); }
+  .search-box {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 8px; font-size: 13px; width: 240px; max-width: 100%;
+  }
+  main { max-width: 1480px; margin: 0 auto; padding: 16px 18px 60px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi .label { font-size: 11px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .kpi.hot .val { color: var(--hot); }
+  .kpi.gold .val { color: var(--gold); }
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; font-weight: 700;
+  }
+  .tab.active { background: #1e3a8a; border-color: #3b82f6; color: #fff; }
+  .tab.hot-tab.active { background: #991b1b; border-color: #ef4444; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .thumb-wrap { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; display: block; text-decoration: none; }
+  .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge-kr { position: absolute; top: 9px; left: 9px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 7px; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .badge-kr.empty { background: linear-gradient(135deg, #ef4444, #f97316); }
+  .badge-kr.rare { background: #d97706; }
+  .badge-kr.exist { background: rgba(30,41,59,0.88); color: #cbd5e1; }
+  .badge-dur { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.82); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+  .badge-score { position: absolute; top: 9px; right: 9px; background: rgba(11,15,23,0.86); color: var(--gold); font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(245,185,66,0.45); }
+  .body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .meta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+  .chart-tag { color: var(--accent); font-weight: 700; }
+  .views-tag { color: #f8fafc; font-weight: 800; }
+  .title { font-size: 14px; font-weight: 700; line-height: 1.4; color: #fff; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .kr-box { background: rgba(11,15,23,0.65); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #cbd5e1; }
+  .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .actions a, .actions button { flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 8px 6px; border-radius: 7px; font-weight: 700; cursor: pointer; }
+  .btn-open { background: #2563eb; color: #fff; border: none; }
+  .btn-copy { background: #0c4a6e; color: #7dd3fc; border: 1px solid #0284c7; }
+  #toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🚀 롱폼 전용 리믹스 파인더</h1>
+    <span class="pill">10대 고RPM 카테고리</span>
+    <span class="pill date">기준: 2026-12-05 00:13 KST</span>
+  </div>
+  <input id="qInput" class="search-box" type="search" placeholder="제목·채널 키워드 검색..." oninput="render()" />
+</header>
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="label">전체 발굴 롱폼</div><div class="val" id="kTotal">-</div></div>
+    <div class="kpi hot"><div class="label">🔥 한국 완전 빈집 (KR=0)</div><div class="val" id="kEmpty">-</div></div>
+    <div class="kpi gold"><div class="label">최고 폭발 조회수</div><div class="val" id="kMax">-</div></div>
+    <div class="kpi"><div class="label">카테고리</div><div class="val">10개</div></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <div class="tab hot-tab active" onclick="setFilter('all', true, this)">🔥 KR=0 빈집만</div>
+    <div class="tab" onclick="setFilter('all', false, this)">전체 보기</div>
+    <div class="tab" onclick="setFilter('1', false, this)">1. 월가·경제</div>
+    <div class="tab" onclick="setFilter('2', false, this)">2. 국방·지정학</div>
+    <div class="tab" onclick="setFilter('3', false, this)">3. FOIA 바디캠</div>
+    <div class="tab" onclick="setFilter('4', false, this)">4. 극한건축·NTSB</div>
+    <div class="tab" onclick="setFilter('5', false, this)">5. 시장·자영업</div>
+    <div class="tab" onclick="setFilter('6', false, this)">6. 스포츠</div>
+    <div class="tab" onclick="setFilter('7', false, this)">7. 부동산·도시</div>
+    <div class="tab" onclick="setFilter('8', false, this)">8. 피부·건강</div>
+    <div class="tab" onclick="setFilter('9', false, this)">9. 극한생존</div>
+    <div class="tab" onclick="setFilter('10', false, this)">10. 빅테크·몰락</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<div id="toast"></div>
+<script>
+const ALL_ITEMS = [{"video_id": "GhUExv6_ud8", "chart_id": "7", "chart_name": "부동산 · 도시 몰락 · 집값 충격 실화", "assigned_channels": "집값일기예보 · 차트맨", "title": "I Investigated A Failed $100 Billion Ghost City", "kr_keyword": "Investigated Failed 100 조원", "channel": "WillNE", "views": 8870902, "duration_sec": 1306, "thumb_url": "https://i.ytimg.com/vi/GhUExv6_ud8/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCyu2YBa5GpF9Tr0seNdGiJd-wBow", "url": "https://www.youtube.com/watch?v=GhUExv6_ud8", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (부동산·경제 데이터)", "rpm_tier": "TOP1 (최고 RPM)", "score": 100.0, "status": "new", "scanned_at": "2026-12-05 00:06:29"}, {"video_id": "vdkQWgZLrYA", "chart_id": "7", "chart_name": "부동산 · 도시 몰락 · 집값 충격 실화", "assigned_channels": "집값일기예보 · 차트맨", "title": "Inside the World's Most Luxurious Abandoned City (never seen before)", "kr_keyword": "Inside Luxurious Abandoned 부동산", "channel": "Yes Theory", "views": 7710528, "duration_sec": 1351, "thumb_url": "https://i.ytimg.com/vi/vdkQWgZLrYA/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB5qpzZsn9TcFYYsybr6KMqGDU7Og", "url": "https://www.youtube.com/watch?v=vdkQWgZLrYA", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (부동산·경제 데이터)", "rpm_tier": "TOP1 (최고 RPM)", "score": 100.0, "status": "new", "scanned_at": "2026-12-05 00:06:32"}, {"video_id": "aybl-1krYX0", "chart_id": "1", "chart_name": "월가 · 금융 · 경제 충격 실화", "assigned_channels": "차트맨 · 월스트리트 실록", "title": "The Biggest Fraud on Wall Street", "kr_keyword": "Biggest Wall 사기 길거리", "channel": "Hamish Hodder", "views": 749589, "duration_sec": 1160, "thumb_url": "https://i.ytimg.com/vi/aybl-1krYX0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBYlgXLYkyVlBr023LlWxhKl8dLZw", "url": "https://www.youtube.com/watch?v=aybl-1krYX0", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (공시·데이터 분석형)", "rpm_tier": "TOP1 (최고 RPM)", "score": 99.1, "status": "new", "scanned_at": "2026-12-05 00:03:22"}, {"video_id": "Ulmq6I8aH40", "chart_id": "1", "chart_name": "월가 · 금융 · 경제 충격 실화", "assigned_channels": "차트맨 · 월스트리트 실록", "title": "House of Ken Griffin – The Story of Citadel | A Documentary", "kr_keyword": "House Ken Griffin 월가", "channel": "FINAiUS", "views": 429141, "duration_sec": 845, "thumb_url": "https://i.ytimg.com/vi/Ulmq6I8aH40/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCAioLC1B4FwHpsWHgB-Xo9lCcIIg", "url": "https://www.youtube.com/watch?v=Ulmq6I8aH40", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (공시·데이터 분석형)", "rpm_tier": "TOP1 (최고 RPM)", "score": 97.2, "status": "new", "scanned_at": "2026-12-05 00:03:24"}, {"video_id": "zRM2AnwNY20", "chart_id": "4", "chart_name": "극한 건축 · 초대형 붕괴 · NTSB 항공재난", "assigned_channels": "극한건축 실록", "title": "The Wild Story of the Taum Sauk Dam Failure", "kr_keyword": "Wild Taum Sauk 댐", "channel": "Practical Engineering", "views": 11519837, "duration_sec": 1210, "thumb_url": "https://i.ytimg.com/vi/zRM2AnwNY20/hq720.jpg?sqp=-oaymwEgCNAFEJQDSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC8xg=&rs=AOn4CLD85zPTFXTh0_X6_4OL0sLxoLW-cg", "url": "https://www.youtube.com/watch?v=zRM2AnwNY20", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (NTSB·공학보고서)", "rpm_tier": "EVERGREEN_HIGH_AVD", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:03:34"}, {"video_id": "7v9TuvkOX9U", "chart_id": "5", "chart_name": "시장 · 자영업 · 역전 비즈니스 실화", "assigned_channels": "미모백서 · 골목실록", "title": "The NYC Taco Truck Making $10.5 Million A Year | Small Business", "kr_keyword": "NYC Taco Truck 자영업", "channel": "Insider Food and Business Insider", "views": 8875491, "duration_sec": 777, "thumb_url": "https://i.ytimg.com/vi/7v9TuvkOX9U/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB2QTjyilVtqIZXYjJPjPuetRuwKg&usqp=CBQ", "url": "https://www.youtube.com/watch?v=7v9TuvkOX9U", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 안전 (경제·심리 분석형)", "rpm_tier": "HIGH_CASHFLOW", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:03:44"}, {"video_id": "4tlCDcqZYgk", "chart_id": "8", "chart_name": "피부과학 · 노화 · 건강 의학 다큐", "assigned_channels": "미모백서", "title": "What Sugar ACTUALLY Does to the Body", "kr_keyword": "Sugar ACTUALLY Does 피부", "channel": "Institute of Human Anatomy", "views": 4205993, "duration_sec": 1071, "thumb_url": "https://i.ytimg.com/vi/4tlCDcqZYgk/hq720.jpg?sqp=-oaymwEgCNAFEJQDSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC9xg=&rs=AOn4CLCSC9juE8Ova0Sn4BRuod3Q-15TQQ", "url": "https://www.youtube.com/watch?v=4tlCDcqZYgk", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (의학·논문 3D 해설)", "rpm_tier": "HIGH_CASHFLOW", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:06:48"}, {"video_id": "13lQ0ZSfHdE", "chart_id": "3", "chart_name": "미국 경찰 바디캠 · 법정 참교육 (FOIA)", "assigned_channels": "미국 바디캠 실록 · 사건파일", "title": "Caught on Bodycam: 8 Outrageous Airport Arrests That Led to Missed Flights", "kr_keyword": "Caught Outrageous Arrests 공항", "channel": "Law&Crime Network", "views": 3224135, "duration_sec": 1142, "thumb_url": "https://i.ytimg.com/vi/13lQ0ZSfHdE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDAE4ZNmCkczjX7mdpO-kkYL1qtiQ", "url": "https://www.youtube.com/watch?v=13lQ0ZSfHdE", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "역신고 100% 승소 (FOIA 공공기록)", "rpm_tier": "HIGH_VIRAL", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:05:55"}, {"video_id": "ECY7txi92dc", "chart_id": "5", "chart_name": "시장 · 자영업 · 역전 비즈니스 실화", "assigned_channels": "미모백서 · 골목실록", "title": "Chili’s CEO Breaks Down the Changes That Turned the Restaurant Around | WSJ", "kr_keyword": "Chili CEO Breaks 식당", "channel": "The Wall Street Journal", "views": 2888563, "duration_sec": 663, "thumb_url": "https://i.ytimg.com/vi/ECY7txi92dc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDkI7U5xWVxjF_HCz3gYbpfjuFLCQ", "url": "https://www.youtube.com/watch?v=ECY7txi92dc", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 안전 (경제·심리 분석형)", "rpm_tier": "HIGH_CASHFLOW", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:03:46"}, {"video_id": "huF3KZC8ge4", "chart_id": "9", "chart_name": "극한 생존 · 미제 사건 · 심해/조난 실화", "assigned_channels": "사건파일 · 인생한편", "title": "Most Epic Survival Stories in History", "kr_keyword": "Epic Survival Stories 극한", "channel": "Serious History", "views": 2297139, "duration_sec": 1293, "thumb_url": "https://i.ytimg.com/vi/huF3KZC8ge4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCY6HZVPzlvQaCzfNtJZDuGzS0_Hw", "url": "https://www.youtube.com/watch?v=huF3KZC8ge4", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (공식기록·생존다큐)", "rpm_tier": "EVERGREEN_HIGH_AVD", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:06:59"}, {"video_id": "IuoscQiQQLg", "chart_id": "5", "chart_name": "시장 · 자영업 · 역전 비즈니스 실화", "assigned_channels": "미모백서 · 골목실록", "title": "The Underdog: He Turned His Last $4,000 Into $48M", "kr_keyword": "Underdog He Turned 자영업", "channel": "Starter Story", "views": 1542340, "duration_sec": 795, "thumb_url": "https://i.ytimg.com/vi/IuoscQiQQLg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCT0RYcsajF1n83qQAbv-EuW8NikA", "url": "https://www.youtube.com/watch?v=IuoscQiQQLg", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 안전 (경제·심리 분석형)", "rpm_tier": "HIGH_CASHFLOW", "score": 97.0, "status": "new", "scanned_at": "2026-12-05 00:03:47"}, {"video_id": "LJAxH9FKVtw", "chart_id": "6", "chart_name": "스포츠 비하인드 · 충격 실화", "assigned_channels": "스포츠 시크릿", "title": "14 Football Tricks That Have Been BANNED From Football Forever", "kr_keyword": "14 Tricks Have 축구", "channel": "Football ALL STARS", "views": 932560, "duration_sec": 1033, "thumb_url": "https://i.ytimg.com/vi/LJAxH9FKVtw/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD-5KpMGUUW8oiS9LzNANb5vhOPmA", "url": "https://www.youtube.com/watch?v=LJAxH9FKVtw", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (스포츠 분석·다큐)", "rpm_tier": "HIGH_VIRAL", "score": 96.8, "status": "new", "scanned_at": "2026-12-05 00:06:13"}, {"video_id": "NAf3UCCXugU", "chart_id": "7", "chart_name": "부동산 · 도시 몰락 · 집값 충격 실화", "assigned_channels": "집값일기예보 · 차트맨", "title": "The interior of this abandoned MEGA MANSION will leave you SPEECHLESS!", "kr_keyword": "MEGA MANSION SPEECHLESS 부동산", "channel": "Exploring the Unbeaten Path", "views": 6221060, "duration_sec": 1541, "thumb_url": "https://i.ytimg.com/vi/NAf3UCCXugU/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAKKNDXKo7LfTcf4b92Mi3Lpf6HzA", "url": "https://www.youtube.com/watch?v=NAf3UCCXugU", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (부동산·경제 데이터)", "rpm_tier": "TOP1 (최고 RPM)", "score": 95.0, "status": "new", "scanned_at": "2026-12-05 00:06:35"}, {"video_id": "X4fYxp7GqR8", "chart_id": "10", "chart_name": "빅테크 · AI · 글로벌 제국 몰락사", "assigned_channels": "차트맨 · 지재픽", "title": "Rise and Fall of BlackBerry: Waterloo’s Email Empire Lost to Apple’s iPhone Keynote", "kr_keyword": "Rise Fall BlackBerry 빅테크", "channel": "Tech District", "views": 193936, "duration_sec": 1265, "thumb_url": "https://i.ytimg.com/vi/X4fYxp7GqR8/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAT8likIIkrNRxJn2QKHa-_ebr-bA", "url": "https://www.youtube.com/watch?v=X4fYxp7GqR8", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (기업공시·테크 분석)", "rpm_tier": "TOP1 (최고 RPM)", "score": 94.7, "status": "new", "scanned_at": "2026-12-05 00:07:18"}, {"video_id": "uwKj-WJahtY", "chart_id": "9", "chart_name": "극한 생존 · 미제 사건 · 심해/조난 실화", "assigned_channels": "사건파일 · 인생한편", "title": "These Divers Had the Most Gruesome End", "kr_keyword": "These Divers Had 극한", "channel": "On The Verge", "views": 352151, "duration_sec": 1205, "thumb_url": "https://i.ytimg.com/vi/uwKj-WJahtY/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC6l63RFM9u9jmELY-0mq8c6GHAtQ", "url": "https://www.youtube.com/watch?v=uwKj-WJahtY", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (공식기록·생존다큐)", "rpm_tier": "EVERGREEN_HIGH_AVD", "score": 93.6, "status": "new", "scanned_at": "2026-12-05 00:07:08"}, {"video_id": "SNMyB7ERnHA", "chart_id": "5", "chart_name": "시장 · 자영업 · 역전 비즈니스 실화", "assigned_channels": "미모백서 · 골목실록", "title": "Inside Ralph Lauren’s Big Comeback — And How it Won Over Gen Z | Behind the Business", "kr_keyword": "Inside Ralph Lauren 자영업", "channel": "Fortune Magazine", "views": 305806, "duration_sec": 802, "thumb_url": "https://i.ytimg.com/vi/SNMyB7ERnHA/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCE3KKccH09FTrmbHWyICzAXVojsA", "url": "https://www.youtube.com/watch?v=SNMyB7ERnHA", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 안전 (경제·심리 분석형)", "rpm_tier": "HIGH_CASHFLOW", "score": 93.1, "status": "new", "scanned_at": "2026-12-05 00:03:49"}, {"video_id": "UWYWnBPbjMQ", "chart_id": "6", "chart_name": "스포츠 비하인드 · 충격 실화", "assigned_channels": "스포츠 시크릿", "title": "Is This The Greatest Underdog Story In Football? This is Western Sydney Wanderers", "kr_keyword": "Greatest Underdog Western 축구", "channel": "COPA90", "views": 297835, "duration_sec": 978, "thumb_url": "https://i.ytimg.com/vi/UWYWnBPbjMQ/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCEhSBCk7s09zKBY29GwQjWeqbTvg", "url": "https://www.youtube.com/watch?v=UWYWnBPbjMQ", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (스포츠 분석·다큐)", "rpm_tier": "HIGH_VIRAL", "score": 93.1, "status": "new", "scanned_at": "2026-12-05 00:06:18"}, {"video_id": "T4PFt4czJw0", "chart_id": "8", "chart_name": "피부과학 · 노화 · 건강 의학 다큐", "assigned_channels": "미모백서", "title": "UK doctor switches to 80% ULTRA-processed food diet for 30 days 🍔🍕🍟 BBC", "kr_keyword": "UK 80 ULTRA-processed 피부", "channel": "BBC", "views": 8259323, "duration_sec": 553, "thumb_url": "https://i.ytimg.com/vi/T4PFt4czJw0/hq720.jpg?sqp=-oaymwEgCNAFEJQDSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC8xg=&rs=AOn4CLDVbDyFLk_LQKL9HhT63GoidH7zrA", "url": "https://www.youtube.com/watch?v=T4PFt4czJw0", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (의학·논문 3D 해설)", "rpm_tier": "HIGH_CASHFLOW", "score": 92.0, "status": "new", "scanned_at": "2026-12-05 00:06:46"}, {"video_id": "pfkAO8VcKBg", "chart_id": "9", "chart_name": "극한 생존 · 미제 사건 · 심해/조난 실화", "assigned_channels": "사건파일 · 인생한편", "title": "Vanished: The Missing Surrey Schoolgirl (Unsolved Case Documentary) | Real Stories Original", "kr_keyword": "Vanished Missing Surrey 극한", "channel": "Real Stories", "views": 2104216, "duration_sec": 1824, "thumb_url": "https://i.ytimg.com/vi/pfkAO8VcKBg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAZHRYijiFprgoCTQ92lMW8OiyLSA", "url": "https://www.youtube.com/watch?v=pfkAO8VcKBg", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (공식기록·생존다큐)", "rpm_tier": "EVERGREEN_HIGH_AVD", "score": 92.0, "status": "new", "scanned_at": "2026-12-05 00:07:02"}, {"video_id": "ZjcqrDTpN0s", "chart_id": "3", "chart_name": "미국 경찰 바디캠 · 법정 참교육 (FOIA)", "assigned_channels": "미국 바디캠 실록 · 사건파일", "title": "Top 5 Times Judges Blasted Defendants in Court", "kr_keyword": "Top Times Judges 미국", "channel": "Law&Crime Network", "views": 645373, "duration_sec": 1886, "thumb_url": "https://i.ytimg.com/vi/ZjcqrDTpN0s/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAyIwNFZ_tw1BwhHZm1lTBELIVBxA", "url": "https://www.youtube.com/watch?v=ZjcqrDTpN0s", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "역신고 100% 승소 (FOIA 공공기록)", "rpm_tier": "HIGH_VIRAL", "score": 90.6, "status": "new", "scanned_at": "2026-12-05 00:05:59"}, {"video_id": "94yiPXRv9Gg", "chart_id": "2", "chart_name": "현대 국방 · 지정학 · 군사 시뮬레이션", "assigned_channels": "난세의 기술 · 횃불연대기", "title": "We FINALLY have a Successor to Dangerous Waters || Modern Naval Warfare First Look! || New Subsim!", "kr_keyword": "We FINALLY Successor 군사", "channel": "Wolfpack345", "views": 299854, "duration_sec": 1868, "thumb_url": "https://i.ytimg.com/vi/94yiPXRv9Gg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBsCNrMPW-seGFIdqg6vPpdN9ulGQ", "url": "https://www.youtube.com/watch?v=94yiPXRv9Gg", "kr_hit_count": 0, "kr_is_empty": 1, "kr_sample_titles": [], "safety_badge": "100% 청정 (DVIDS·전술분석)", "rpm_tier": "HIGH", "score": 88.1, "status": "new", "scanned_at": "2026-12-05 00:05:46"}, {"video_id": "UxWJzV6G6Q0", "chart_id": "1", "chart_name": "월가 · 금융 · 경제 충격 실화", "assigned_channels": "차트맨 · 월스트리트 실록", "title": "MILLIONAIRE Goes BROKE Overnight, What Happens Next Is Shocking | Dhar Mann", "kr_keyword": "Goes BROKE Overnight 백만장자", "channel": "Dhar Mann Studios", "views": 7667484, "duration_sec": 1264, "thumb_url": "https://i.ytimg.com/vi/UxWJzV6G6Q0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBdYQe3YckxEUqooxWlNOxDApe2OA", "url": "https://www.youtube.com/watch?v=UxWJzV6G6Q0", "kr_hit_count": 1, "kr_is_empty": 0, "kr_sample_titles": ["백만장자가 하룻밤 사이에 파산하고, 그 다음에 무슨 일이 일어나는지 충격적이 (7,667,495뷰)"], "safety_badge": "100% 청정 (공시·데이터 분석형)", "rpm_tier": "TOP1 (최고 RPM)", "score": 80.0, "status": "new", "scanned_at": "2026-12-05 00:03:20"}, {"video_id": "zdi4S4Rguu4", "chart_id": "2", "chart_name": "현대 국방 · 지정학 · 군사 시뮬레이션", "assigned_channels": "난세의 기술 · 횃불연대기", "title": "How Iran Penetrate Israel Air Defence? Fattah Hypersonic Missile #iran  #israel", "kr_keyword": "Iran Penetrate Israel 미사일", "channel": "telly", "views": 1502324, "duration_sec": 627, "thumb_url": "https://i.ytimg.com/vi/zdi4S4Rguu4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC7jfmU3XR-8hdNdawZF2N8ktQteg", "url": "https://www.youtube.com/watch?v=zdi4S4Rguu4", "kr_hit_count": 1, "kr_is_empty": 0, "kr_sample_titles": ["이란은 어떻게 이스라엘 방공망을 뚫을까? 파타 극초음속 미사일 #이란 #이스 (1,502,324뷰)"], "safety_badge": "100% 청정 (DVIDS·전술분석)", "rpm_tier": "HIGH", "score": 77.0, "status": "new", "scanned_at": "2026-12-05 00:05:44"}, {"video_id": "uSJB1nk8T7M", "chart_id": "3", "chart_name": "미국 경찰 바디캠 · 법정 참교육 (FOIA)", "assigned_channels": "미국 바디캠 실록 · 사건파일", "title": "Angry Woman Arrested After Having a Meltdown at The Airport When She Misses Her Frontier Flight", "kr_keyword": "Angry Woman Having 공항", "channel": "Crime On Bodycam", "views": 794104, "duration_sec": 1493, "thumb_url": "https://i.ytimg.com/vi/uSJB1nk8T7M/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD3cC6MUIBnvEAPVmS397EiYbQq2w", "url": "https://www.youtube.com/watch?v=uSJB1nk8T7M", "kr_hit_count": 1, "kr_is_empty": 0, "kr_sample_titles": ["프런티어 항공편을 놓친 후 공항에서 난동 부리다 체포된 여성 (89뷰)"], "safety_badge": "역신고 100% 승소 (FOIA 공공기록)", "rpm_tier": "HIGH_VIRAL", "score": 76.2, "status": "new", "scanned_at": "2026-12-05 00:05:57"}, {"video_id": "cgico_1pTos", "chart_id": "9", "chart_name": "극한 생존 · 미제 사건 · 심해/조난 실화", "assigned_channels": "사건파일 · 인생한편", "title": "ESPN Films Presents: Missing at Sea (Full Documentary) | National Geographic", "kr_keyword": "ESPN Films Presents 극한", "channel": "National Geographic", "views": 403972, "duration_sec": 1364, "thumb_url": "https://i.ytimg.com/vi/cgico_1pTos/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBruefBUTxtMXv_5UX2HF78K675xw", "url": "https://www.youtube.com/watch?v=cgico_1pTos", "kr_hit_count": 1, "kr_is_empty": 0, "kr_sample_titles": ["ESPN Films 제공: 해상 실종(전체 다큐멘터리) | 내셔널 지오그래픽 (403,972뷰)"], "safety_badge": "100% 청정 (공식기록·생존다큐)", "rpm_tier": "EVERGREEN_HIGH_AVD", "score": 74.0, "status": "new", "scanned_at": "2026-12-05 00:07:05"}, {"video_id": "y2UHjukjtAc", "chart_id": "3", "chart_name": "미국 경찰 바디캠 · 법정 참교육 (FOIA)", "assigned_channels": "미국 바디캠 실록 · 사건파일", "title": "Cleared for Take-Down: Airport Outburst Ends in Arrest", "kr_keyword": "Cleared Take-Down Outburst 공항", "channel": "BodyCam Pro", "views": 308485, "duration_sec": 607, "thumb_url": "https://i.ytimg.com/vi/y2UHjukjtAc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBrlVnn_FEZSMPpXWZTYHNvRjL3Jw", "url": "https://www.youtube.com/watch?v=y2UHjukjtAc", "kr_hit_count": 1, "kr_is_empty": 0, "kr_sample_titles": ["공항 난동 사건, 체포로 종결 (308,485뷰)"], "safety_badge": "역신고 100% 승소 (FOIA 공공기록)", "rpm_tier": "HIGH_VIRAL", "score": 73.2, "status": "new", "scanned_at": "2026-12-05 00:06:01"}, {"video_id": "83Gxpdw6U5Y", "chart_id": "2", "chart_name": "현대 국방 · 지정학 · 군사 시뮬레이션", "assigned_channels": "난세의 기술 · 횃불연대기", "title": "How Hypersonic Missile Works?", "kr_keyword": "Hypersonic Works 미사일", "channel": "telly", "views": 2185582, "duration_sec": 603, "thumb_url": "https://i.ytimg.com/vi/83Gxpdw6U5Y/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA6oOA-kVCW3Vs2MDZtyeKyz2r_-g", "url": "https://www.youtube.com/watch?v=83Gxpdw6U5Y", "kr_hit_count": 4, "kr_is_empty": 0, "kr_sample_titles": ["오레쉬니크 초음속 미사일 | 러시아의 대륙간 탄도 핵 미사일은 어떻게 작동하 (3,384,956뷰)", "이란은 어떻게 이스라엘 방공망을 뚫을까? 파타 극초음속 미사일 #이란 #이스 (1,502,324뷰)", "초음속 미사일은 어떻게 작동하는가? (2,185,582뷰)"], "safety_badge": "100% 청정 (DVIDS·전술분석)", "rpm_tier": "HIGH", "score": 62.0, "status": "new", "scanned_at": "2026-12-05 00:05:42"}, {"video_id": "o9FCP3DzDVk", "chart_id": "6", "chart_name": "스포츠 비하인드 · 충격 실화", "assigned_channels": "스포츠 시크릿", "title": "The Biggest Cheating Scandal in Formula 1 History", "kr_keyword": "Biggest Formula 부정행위 스캔들", "channel": "DailyFuelUp", "views": 1975311, "duration_sec": 1029, "thumb_url": "https://i.ytimg.com/vi/o9FCP3DzDVk/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD0YppmzLoCfh2I5eNj_EgnWr1QjA", "url": "https://www.youtube.com/watch?v=o9FCP3DzDVk", "kr_hit_count": 4, "kr_is_empty": 0, "kr_sample_titles": ["F1 역사에 오점을 남긴 가장 큰 트릭들 #f1 #formula1 #f1kr (599뷰)", "F1에서 가장 논란이 된 트릭들: 페라리의 맥라렌 스파이, 페라리의 불법 엔 (708뷰)", "포뮬러 1 역사상 가장 큰 스캔들 (5,420뷰)"], "safety_badge": "100% 청정 (스포츠 분석·다큐)", "rpm_tier": "HIGH_VIRAL", "score": 62.0, "status": "new", "scanned_at": "2026-12-05 00:06:11"}, {"video_id": "aqkWtyUXp8k", "chart_id": "6", "chart_name": "스포츠 비하인드 · 충격 실화", "assigned_channels": "스포츠 시크릿", "title": "The Biggest Cheating Scandal In Sports", "kr_keyword": "Biggest Sports 부정행위 스캔들", "channel": "Jef", "views": 429218, "duration_sec": 709, "thumb_url": "https://i.ytimg.com/vi/aqkWtyUXp8k/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCuefDHLCtpw9w3kn_Hf8lPFWjoSA", "url": "https://www.youtube.com/watch?v=aqkWtyUXp8k", "kr_hit_count": 3, "kr_is_empty": 0, "kr_sample_titles": ["골프 역사상 가장 큰 30대 부정행위 스캔들 (2,394뷰)", "스포츠에서 벌어지는 믿을 수 없는 10가지 부정행위 순간 (87뷰)", "e스포츠계 모든 부정행위 스캔들 완벽 정리 (112뷰)"], "safety_badge": "100% 청정 (스포츠 분석·다큐)", "rpm_tier": "HIGH_VIRAL", "score": 59.2, "status": "new", "scanned_at": "2026-12-05 00:06:16"}, {"video_id": "pCVzHUyQTgM", "chart_id": "10", "chart_name": "빅테크 · AI · 글로벌 제국 몰락사", "assigned_channels": "차트맨 · 지재픽", "title": "The Rise and Fall of Fry's Electronics: How America's Strangest Tech Empire Collapsed", "kr_keyword": "Rise Fall Fry 빅테크", "channel": "Buried History Files", "views": 100141, "duration_sec": 2396, "thumb_url": "https://i.ytimg.com/vi/pCVzHUyQTgM/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCmQ_CCmeovSKJ552Uz8V7l1J1lmA", "url": "https://www.youtube.com/watch?v=pCVzHUyQTgM", "kr_hit_count": 2, "kr_is_empty": 0, "kr_sample_titles": ["Fry's Electronics의 부흥과 몰락: 20억 달러 규모의 제국이  (449,448뷰)", "Fry's Electronics: 미국을 지배하다 사라진 전설의 전자제품 매 (92뷰)"], "safety_badge": "100% 청정 (기업공시·테크 분석)", "rpm_tier": "TOP1 (최고 RPM)", "score": 52.5, "status": "new", "scanned_at": "2026-12-05 00:07:21"}];
+const STATS = {"total": 30, "kr_empty": 21, "picked": 0, "max_views": 11519837, "by_chart": {"1": {"count": 3, "kr_empty": 2}, "10": {"count": 2, "kr_empty": 1}, "2": {"count": 3, "kr_empty": 1}, "3": {"count": 4, "kr_empty": 2}, "4": {"count": 1, "kr_empty": 1}, "5": {"count": 4, "kr_empty": 4}, "6": {"count": 4, "kr_empty": 2}, "7": {"count": 3, "kr_empty": 3}, "8": {"count": 2, "kr_empty": 2}, "9": {"count": 4, "kr_empty": 3}}, "last_run": {"id": 2, "chart_scope": "2,3,6,7,8,9,10", "found_count": 22, "kr_empty_count": 14, "started_at": "2026-12-05 00:05:33", "finished_at": "2026-12-05 00:07:21"}, "auto_assign_to_factory": false};
+let filterState = { chart: 'all', krEmpty: true };
+const ITEMS_MAP = {};
+ALL_ITEMS.forEach(it => { ITEMS_MAP[it.video_id] = it; });
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function fmtViews(n) {
+  if (!n) return '0뷰';
+  if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '만뷰';
+  return n.toLocaleString() + '뷰';
+}
+function fmtDur(s) {
+  const m = Math.floor((s || 0) / 60), sec = (s || 0) % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2400);
+}
+function setFilter(chart, krEmpty, el) {
+  filterState = { chart, krEmpty };
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  render();
+}
+function copyBrief(vid) {
+  const it = ITEMS_MAP[vid];
+  if (!it) return;
+  const text = `[롱폼 칼카피 추천] 채널: ${it.assigned_channels} | 차트${it.chart_id}(${it.chart_name}) | 원작(${fmtViews(it.views)}, ${Math.round((it.duration_sec||0)/60)}분, KR=${it.kr_hit_count}): ${it.title} (${it.url})`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text);
+    toast('📋 칼카피 정보 복사 완료!');
+  } else {
+    prompt('아래 내용을 복사하세요:', text);
+  }
+}
+function render() {
+  const kw = (document.getElementById('qInput').value || '').trim().toLowerCase();
+  const list = ALL_ITEMS.filter(it => {
+    if (filterState.krEmpty && it.kr_is_empty !== 1) return false;
+    if (filterState.chart !== 'all' && String(it.chart_id) !== filterState.chart) return false;
+    if (kw) {
+      const hay = `${it.title} ${it.channel} ${it.assigned_channels} ${it.chart_name}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+  const grid = document.getElementById('grid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="color:#93a4bd;padding:30px;">조건에 맞는 영상이 없습니다. [전체 보기]를 눌러보세요!</div>';
+    return;
+  }
+  grid.innerHTML = list.map(it => {
+    const isEmpty = it.kr_is_empty === 1;
+    const krBadge = isEmpty
+      ? '<span class="badge-kr empty">🔥 KR=0 완전 빈집</span>'
+      : (it.kr_hit_count === 1
+          ? '<span class="badge-kr rare">⚡ KR 희소 (1편)</span>'
+          : `<span class="badge-kr exist">KR 기존 ${it.kr_hit_count}편</span>`);
+    const fallbackThumb = `https://i.ytimg.com/vi/${esc(it.video_id)}/hqdefault.jpg`;
+    return `
+      <div class="card">
+        <a class="thumb-wrap" href="${esc(it.url)}" target="_blank">
+          <img src="${esc(it.thumb_url || fallbackThumb)}" onerror="this.onerror=null;this.src='${fallbackThumb}'" loading="lazy" />
+          ${krBadge}
+          <span class="badge-score">점수 ${it.score}</span>
+          <span class="badge-dur">${fmtDur(it.duration_sec)}</span>
+        </a>
+        <div class="body">
+          <div class="meta-top">
+            <span class="chart-tag">차트${esc(it.chart_id)} · ${esc(it.assigned_channels)}</span>
+            <span class="views-tag">${fmtViews(it.views)}</span>
+          </div>
+          <div class="title">${esc(it.title)}</div>
+          <div class="sub">원작 채널: ${esc(it.channel)} · ${esc(it.safety_badge)}</div>
+          <div class="kr-box"><b>한국 빈집 대조:</b> "${esc(it.kr_keyword)}" → 한국 8분+ 롱폼 <b>${it.kr_hit_count}편</b></div>
+          <div class="actions">
+            <a class="btn-open" href="${esc(it.url)}" target="_blank">▶ 유튜브 원본 보기</a>
+            <button class="btn-copy" onclick="copyBrief('${esc(it.video_id)}')">📋 정보 복사</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+document.getElementById('kTotal').textContent = STATS.total + '편';
+document.getElementById('kEmpty').textContent = STATS.kr_empty + '편';
+document.getElementById('kMax').textContent = fmtViews(STATS.max_views);
+render();
+</script>
+</body>
+</html>
